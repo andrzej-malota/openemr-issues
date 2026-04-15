@@ -17,8 +17,18 @@ require_once "$srcdir/report_database.inc.php";
 require_once("$srcdir/options.inc.php");
 require_once("qrda_category1.inc.php");
 
+use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Common\Csrf\CsrfUtils;
+use OpenEMR\Common\Twig\TwigContainer;
 use OpenEMR\Core\Header;
+
+if (!AclMain::aclCheckCore('patients', 'med')) {
+    echo (new TwigContainer(null, $GLOBALS['kernel']))->getTwig()->render(
+        'core/unauthorized.html.twig',
+        ['pageTitle' => xl("Generate/Download QRDA I - 2014")]
+    );
+    exit;
+}
 
 if (!CsrfUtils::verifyCsrfToken($_GET["csrf_token_form"])) {
     CsrfUtils::csrfNotVerified();
