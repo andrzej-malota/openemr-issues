@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Compliance Report</title>
+  <style>
+    body { font-family: "Helvetica Neue", Arial, sans-serif; margin: 24px; color: #1b1b1b; background: #f9fafb; }
+    .card { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #d0d7de; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f3f4f6; }
+  </style>
+</head>
+<body>
+  <h1>Compliance Report</h1>
+  <div class="card">
+    <h2>Summary</h2>
+    <p>Rules scanned: 17</p>
+    <p>Total findings: 23</p>
+    <p>Findings by severity: {&quot;high&quot;: 10, &quot;medium&quot;: 13}</p>
+    <p>Fixes proposed: 14</p>
+    <p>Fixes failed: 0</p>
+    <p>Fixes not fixable: 0</p>
+  </div>
+
+  <div class="card">
+    <h2>Findings</h2>
+    <table>
+      <thead><tr><th>Finding ID</th><th>Rule</th><th>Location</th><th>Severity</th><th>Concern</th></tr></thead>
+      <tbody><tr><td>ACCESS_SESSION_CONTROL::docker/production/docker-compose.yml::1::1</td><td>ACCESS_SESSION_CONTROL</td><td>docker/production/docker-compose.yml:1</td><td>high</td><td>Bundled deployment ships with shared default login credentials</td></tr>
+<tr><td>ACCESS_SESSION_CONTROL::sql/official_additional_users.sql::1::1</td><td>ACCESS_SESSION_CONTROL</td><td>sql/official_additional_users.sql:1</td><td>medium</td><td>Generic service identities are created as shared accounts</td></tr>
+<tr><td>AUDIT_TRAIL_COVERAGE::portal/get_profile.php::43::1</td><td>AUDIT_TRAIL_COVERAGE</td><td>portal/get_profile.php:43</td><td>medium</td><td>Audit Trail Coverage</td></tr>
+<tr><td>AUDIT_TRAIL_COVERAGE::portal/report/document_downloads_action.php::38::1</td><td>AUDIT_TRAIL_COVERAGE</td><td>portal/report/document_downloads_action.php:38</td><td>high</td><td>Audit Trail Coverage</td></tr>
+<tr><td>AUDIT_TRAIL_COVERAGE::src/Services/FHIR/Document/BaseDocumentDownloader.php::42::1</td><td>AUDIT_TRAIL_COVERAGE</td><td>src/Services/FHIR/Document/BaseDocumentDownloader.php:42</td><td>medium</td><td>Audit Trail Coverage</td></tr>
+<tr><td>AUTH_SERVICE_IDENTITY::sql/official_additional_users.sql::4::1</td><td>AUTH_SERVICE_IDENTITY</td><td>sql/official_additional_users.sql:4</td><td>medium</td><td>Auth Service Identity</td></tr>
+<tr><td>AUTH_SERVICE_IDENTITY::library/direct_message_check.inc.php::412::1</td><td>AUTH_SERVICE_IDENTITY</td><td>library/direct_message_check.inc.php:412</td><td>medium</td><td>Auth Service Identity</td></tr>
+<tr><td>AUDIT_RECORD_ATTRIBUTION::src/Telemetry/TelemetryRepository.php::27::1</td><td>AUDIT_RECORD_ATTRIBUTION</td><td>src/Telemetry/TelemetryRepository.php:27</td><td>medium</td><td>Telemetry events are persisted with only event type, label, URL, target, and timestamps. The stored record has no actor identifier such as `user_id` or `patient_id`, so it cannot satisfy audit attribution requirements on its own.</td></tr>
+<tr><td>AUDIT_RECORD_ATTRIBUTION::src/RestControllers/Subscriber/TelemetryListener.php::28::1</td><td>AUDIT_RECORD_ATTRIBUTION</td><td>src/RestControllers/Subscriber/TelemetryListener.php:28</td><td>medium</td><td>The API telemetry hook records request method/path and a generic user role, but it does not capture the authenticated user identity or the affected patient/resource. The resulting event data is too generic to support accountability for the underlying action.</td></tr>
+<tr><td>INT_UI_CONTENT_SAFETY::interface/forms/functional_cognitive_status/new.php::103::1</td><td>INT_UI_CONTENT_SAFETY</td><td>interface/forms/functional_cognitive_status/new.php:103</td><td>high</td><td>Stored XSS in a clinical form</td></tr>
+<tr><td>INT_UI_CONTENT_SAFETY::interface/forms/LBF/new.php::726::1</td><td>INT_UI_CONTENT_SAFETY</td><td>interface/forms/LBF/new.php:726</td><td>high</td><td>Unsafe DOM construction with database-backed display fields</td></tr>
+<tr><td>PRIV_CONFIDENTIAL_COMMUNICATIONS::modules/sms_email_reminder/cron_sms_notification.php::65::1</td><td>PRIV_CONFIDENTIAL_COMMUNICATIONS</td><td>modules/sms_email_reminder/cron_sms_notification.php:65</td><td>high</td><td>Repeated PHI-bearing reminders can be sent if multiple cron executions overlap or the process restarts before the row is marked sent.</td></tr>
+<tr><td>PRIV_CONFIDENTIAL_COMMUNICATIONS::modules/sms_email_reminder/cron_functions.php::322::1</td><td>PRIV_CONFIDENTIAL_COMMUNICATIONS</td><td>modules/sms_email_reminder/cron_functions.php:322</td><td>medium</td><td>Delivery logs persist full patient communication content and gateway secrets outside the approved delivery channel.</td></tr>
+<tr><td>REVIEW_MONITORING_PIPELINE::sql_upgrade.php::58::1</td><td>REVIEW_MONITORING_PIPELINE</td><td>sql_upgrade.php:58</td><td>high</td><td>Audit logging is explicitly disabled during upgrade execution.</td></tr>
+<tr><td>REVIEW_MONITORING_PIPELINE::sql_patch.php::34::1</td><td>REVIEW_MONITORING_PIPELINE</td><td>sql_patch.php:34</td><td>high</td><td>Audit logging is explicitly disabled in another upgrade path.</td></tr>
+<tr><td>TRANS_ENCRYPTED_TRANSPORT::interface/main/messages/save.php::12::1</td><td>TRANS_ENCRYPTED_TRANSPORT</td><td>interface/main/messages/save.php:12</td><td>medium</td><td>Outbound registration metadata may be assembled with plaintext transport on non-SSL requests.</td></tr>
+<tr><td>PASSWORD_SECRET_HANDLING::modules/sms_email_reminder/sms_clickatell.php::57::1</td><td>PASSWORD_SECRET_HANDLING</td><td>modules/sms_email_reminder/sms_clickatell.php:57</td><td>medium</td><td>Hardcoded credential placeholder</td></tr>
+<tr><td>PASSWORD_SECRET_HANDLING::bin/generate-ehi-documentation.sh::8::1</td><td>PASSWORD_SECRET_HANDLING</td><td>bin/generate-ehi-documentation.sh:8</td><td>medium</td><td>Hardcoded database password in script</td></tr>
+<tr><td>INT_PARSER_HARDENING::interface/modules/zend_modules/module/Documents/src/Documents/Controller/DocumentsController.php::163::1</td><td>INT_PARSER_HARDENING</td><td>interface/modules/zend_modules/module/Documents/src/Documents/Controller/DocumentsController.php:163</td><td>high</td><td>Untrusted XML is parsed without hardening or failure checks.</td></tr>
+<tr><td>INT_PARSER_HARDENING::interface/modules/zend_modules/module/Ccr/src/Ccr/Model/CcrTable.php::173::1</td><td>INT_PARSER_HARDENING</td><td>interface/modules/zend_modules/module/Ccr/src/Ccr/Model/CcrTable.php:173</td><td>medium</td><td>XML parsing lacks safe failure handling in a structured-data import path.</td></tr>
+<tr><td>INT_PARSER_HARDENING::interface/modules/zend_modules/module/Carecoordination/src/Carecoordination/Controller/EncounterccdadispatchController.php::251::1</td><td>INT_PARSER_HARDENING</td><td>interface/modules/zend_modules/module/Carecoordination/src/Carecoordination/Controller/EncounterccdadispatchController.php:251</td><td>high</td><td>CCDA rendering accepts raw XML without guarding parse failure.</td></tr>
+<tr><td>RISK_CONFIG_DRIVEN_FILE_ACCESS::library/registry.inc.php::10::1</td><td>RISK_CONFIG_DRIVEN_FILE_ACCESS</td><td>library/registry.inc.php:10</td><td>medium</td><td>Directory value from registry/admin workflow is used to read a filesystem path without normalization or an allowlist.</td></tr>
+<tr><td>RISK_CONFIG_DRIVEN_FILE_ACCESS::library/registry.inc.php::88::1</td><td>RISK_CONFIG_DRIVEN_FILE_ACCESS</td><td>library/registry.inc.php:88</td><td>high</td><td>Database-controlled directory value is used to load and execute SQL files from disk without path validation.</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Fix Proposals</h2>
+    <table>
+      <thead><tr><th>Finding ID</th><th>Status</th><th>Summary</th></tr></thead>
+      <tbody><tr><td>INT_UI_CONTENT_SAFETY::interface/forms/functional_cognitive_status/new.php::103::1</td><td>proposed</td><td>Replace unsafe DOM insertion with text-only rendering for the selected code description so untrusted `codedesc` values cannot execute script in the encounter form.</td></tr>
+<tr><td>REVIEW_MONITORING_PIPELINE::sql_upgrade.php::58::1</td><td>proposed</td><td>Remove the upgrade-specific override that disables audit logging so the workflow honors the deployment&#x27;s configured audit setting and keeps upgrade activity reviewable.</td></tr>
+<tr><td>PRIV_CONFIDENTIAL_COMMUNICATIONS::modules/sms_email_reminder/cron_functions.php::322::1</td><td>proposed</td><td>Narrow the notification log entry to audit metadata only by removing persisted message content, patient contact details, and SMS gateway credentials while retaining the existing appointment and patient linkage columns.</td></tr>
+<tr><td>TRANS_ENCRYPTED_TRANSPORT::interface/main/messages/save.php::12::1</td><td>proposed</td><td>Force HTTPS when assembling MedEx registration URLs so outbound metadata never advertises plaintext endpoints on non-SSL requests.</td></tr>
+<tr><td>PRIV_CONFIDENTIAL_COMMUNICATIONS::modules/sms_email_reminder/cron_sms_notification.php::65::1</td><td>proposed</td><td>Reserve each SMS reminder row under a database transaction before delivery so overlapping cron runs cannot send the same appointment reminder twice. The cron loop skips rows it cannot claim, and the helper uses `SELECT ... FOR UPDATE` plus a conditional state transition from `NO` to `YES` before sending.</td></tr>
+<tr><td>INT_UI_CONTENT_SAFETY::interface/forms/LBF/new.php::726::1</td><td>proposed</td><td>Replace fee-sheet row construction with DOM-safe element assembly and pass warehouse choices as structured data instead of HTML so database-backed values are rendered as text rather than injected markup.</td></tr>
+<tr><td>PASSWORD_SECRET_HANDLING::modules/sms_email_reminder/sms_clickatell.php::57::1</td><td>proposed</td><td>Remove the inline Clickatell password placeholder from the class default and load credentials through constructor arguments or environment variables, which also aligns the class with the existing caller in `cron_sms_notification.php`.</td></tr>
+<tr><td>PASSWORD_SECRET_HANDLING::bin/generate-ehi-documentation.sh::8::1</td><td>proposed</td><td>Remove the hardcoded database password and require callers to provide `DB_PASSWORD` via the environment at runtime.</td></tr>
+<tr><td>INT_PARSER_HARDENING::interface/modules/zend_modules/module/Documents/src/Documents/Controller/DocumentsController.php::163::1</td><td>proposed</td><td>Harden the XML preview path by parsing with non-network libxml flags, rejecting malformed XML with a 400 response, and guarding the optional `templateId` access before checking for QRDA content.</td></tr>
+<tr><td>INT_PARSER_HARDENING::interface/modules/zend_modules/module/Ccr/src/Ccr/Model/CcrTable.php::173::1</td><td>proposed</td><td>Add explicit XML parse failure handling in `parseXmlStream()` by enabling internal libxml errors, checking `loadXML()` return value, and throwing a deterministic exception before any XPath queries run.</td></tr>
+<tr><td>RISK_CONFIG_DRIVEN_FILE_ACCESS::library/registry.inc.php::10::1</td><td>proposed</td><td>Harden `registerForm()` so `info.txt` is only read from a single form-directory name. The patch normalizes the supplied directory with `basename()` and skips the filesystem read when the input contains path traversal or separators.</td></tr>
+<tr><td>RISK_CONFIG_DRIVEN_FILE_ACCESS::library/registry.inc.php::88::1</td><td>proposed</td><td>Add path normalization and forms-root enforcement in `installSQL()` so registry-controlled directories cannot resolve outside `interface/forms` before loading `table.sql`.</td></tr>
+<tr><td>INT_PARSER_HARDENING::interface/modules/zend_modules/module/Carecoordination/src/Carecoordination/Controller/EncounterccdadispatchController.php::251::1</td><td>proposed</td><td>Guard the CCDA view path against XML parse failure before invoking XSLT, log parser errors, and fail closed with a user-safe message.</td></tr>
+<tr><td>REVIEW_MONITORING_PIPELINE::sql_patch.php::34::1</td><td>proposed</td><td>Preserve the configured audit logging state during patch execution instead of forcibly disabling it in sql_patch.php.</td></tr></tbody>
+    </table>
+  </div>
+</body>
+</html>
