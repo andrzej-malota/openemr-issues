@@ -20,7 +20,17 @@ require_once("qrda_category1_functions.php");
 require_once("qrda_category1.inc.php");
 require_once("qrda_functions.php");
 
+use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Common\Csrf\CsrfUtils;
+use OpenEMR\Common\Twig\TwigContainer;
+
+if (!AclMain::aclCheckCore('patients', 'med')) {
+    echo (new TwigContainer(null, $GLOBALS['kernel']))->getTwig()->render(
+        'core/unauthorized.html.twig',
+        ['pageTitle' => xl("QRDA Ajax Download")]
+    );
+    exit;
+}
 
 if (!CsrfUtils::verifyCsrfToken($_REQUEST["csrf_token_form"])) {
     CsrfUtils::csrfNotVerified();
