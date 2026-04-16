@@ -12,6 +12,7 @@
 
 use OpenEMR\Common\Session\SessionUtil;
 use OpenEMR\Common\Session\SessionWrapperFactory;
+use OpenEMR\Common\Acl\AclMain;
 
 // Will start the (patient) portal OpenEMR session/cookie.
 // Need access to classes, so run autoloader now instead of in globals.php.
@@ -49,7 +50,16 @@ if (!empty($data['where'] ?? null)) {
 
 // Set a patient setting to persist
 if (!empty($data['setting_patient'] ?? null)) {
+    $settingPatient = (int) ($data['setting_patient'] ?? 0);
+    if (!empty($pid) && $settingPatient !== (int) $pid) {
+        http_response_code(403);
+        exit;
+    }
+    if (empty($pid) && !AclMain::aclCheckCore('patients', 'demo', '', 'write')) {
+        http_response_code(403);
+        exit;
+    }
     if (!empty($data['setting_label'] ?? null)) {
-        PatientPortalService::persistPatientSetting($data['setting_patient'] ?? 0, $data['setting_label'], $data['setting_value'] ?? '');
+        PatientPortalService::persistPatientSetting($settingPatient, $data['setting_label'], $data['setting_value'] ?? '');
     }
 }
