@@ -20,10 +20,30 @@ class CdaComponentParseHelpers
     private $dom;
     private $xpath;
 
+    /**
+     * Loads XML with network access disabled and fails closed on malformed documents.
+     *
+     * @throws Exception
+     */
+    private static function loadDomDocument(DOMDocument $dom, string $xmlContent): void
+    {
+        $previousUseInternalErrors = libxml_use_internal_errors(true);
+        libxml_clear_errors();
+        $loaded = $dom->loadXML($xmlContent, LIBXML_NONET);
+        $errors = libxml_get_errors();
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousUseInternalErrors);
+
+        if (!$loaded) {
+            $errorMessage = $errors[0]->message ?? 'Unknown XML parse error.';
+            throw new Exception('Unable to parse CDA XML: ' . trim($errorMessage));
+        }
+    }
+
     public function __construct(string $rawXmlContent)
     {
         $this->dom = new DOMDocument();
-        $this->dom->loadXML($rawXmlContent);
+        self::loadDomDocument($this->dom, $rawXmlContent);
         $this->xpath = new DOMXPath($this->dom);
 
         $namespaces = $this->dom->documentElement->lookupNamespaceURI(null);
@@ -94,7 +114,7 @@ class CdaComponentParseHelpers
         }
 
         $dom = new DOMDocument();
-        $dom->loadXML($content);
+        self::loadDomDocument($dom, $content);
         $xpath = new DOMXPath($dom);
 
         //  a gotcha, HL7 uses a default namespace without a prefix
