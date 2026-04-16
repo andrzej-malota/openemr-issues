@@ -123,7 +123,7 @@ class sms
     function __construct()
     {
         if ($this->use_ssl) {
-            $this->base   = "http://api.clickatell.com/http";
+            $this->base   = "https://api.clickatell.com/http";
             $this->base_s = "https://api.clickatell.com/http";
         } else {
             $this->base   = "http://api.clickatell.com/http";
