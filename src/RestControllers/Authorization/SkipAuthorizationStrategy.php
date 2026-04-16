@@ -54,7 +54,7 @@ class SkipAuthorizationStrategy implements IAuthorizationStrategy
             $pathInfo = substr($pathInfo, strlen($sitePath));
         }
         foreach ($this->skipRoutes as $route) {
-            if (str_starts_with($route, $pathInfo)) {
+            if (str_starts_with($pathInfo, $route)) {
                 return true;
             }
         }
