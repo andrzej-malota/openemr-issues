@@ -134,22 +134,8 @@ class CouchDB
                 );
                 $s = stream_socket_client('ssl://' . $this->host . ":" . $this->port, $errno, $errstr, ini_get("default_socket_timeout"), STREAM_CLIENT_CONNECT, $stream_context);
             } else {
-                if ($GLOBALS['couchdb_ssl_allow_selfsigned']) {
-                    // support self-signed
-                    $stream_context = stream_context_create(
-                        [
-                            'ssl' =>
-                                [
-                                    'verify_peer' => false,
-                                    'allow_self_signed' => true
-                                ]
-                        ]
-                    );
-                    $s = stream_socket_client('ssl://' . $this->host . ":" . $this->port, $errno, $errstr, ini_get("default_socket_timeout"), STREAM_CLIENT_CONNECT, $stream_context);
-                } else {
-                    // self-signed, not supported so do not proceed and return false
-                    return false;
-                }
+                // Self-signed TLS is not permitted without an explicitly trusted certificate authority file.
+                return false;
             }
         } else {
             // do not encrypt couchdb over the wire
