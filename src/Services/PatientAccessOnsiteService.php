@@ -218,6 +218,7 @@ class PatientAccessOnsiteService
         $trustedUserName = $trustedEmail['email_direct'];
 // check for duplicate username
         $dup_check = sqlQueryNoLog("SELECT * FROM patient_access_onsite WHERE pid != ? AND portal_login_username = ?", [$pid, $trustedUserName]);
+        $this->auditPatientAccessRead($pid, 'checked patient portal username uniqueness');
 // make unique if needed
         if (!empty($dup_check)) {
             if (strpos((string) $trustedUserName, '@')) {
@@ -236,12 +237,14 @@ class PatientAccessOnsiteService
     public function getOnsiteCredentialsForPid($pid)
     {
         $records = QueryUtils::fetchRecords("SELECT pd.*,pao.portal_username, pao.portal_login_username,pao.portal_pwd,pao.portal_pwd_status FROM patient_data AS pd LEFT OUTER JOIN patient_access_onsite AS pao ON pd.pid=pao.pid WHERE pd.pid=?", [$pid]);
+        $this->auditPatientAccessRead($pid, 'viewed patient portal credential record');
         return $records[0] ?? null;
     }
 
     public function getTrustedEmailForPid($pid)
     {
         $trustedEmail = sqlQueryNoLog("SELECT email_direct, email FROM `patient_data` WHERE `pid`=?", [$pid]);
+        $this->auditPatientAccessRead($pid, 'viewed patient portal contact email');
         $trustedEmail['email_direct'] = !empty(trim((string) $trustedEmail['email_direct'])) ? text(trim((string) $trustedEmail['email_direct'])) : text(trim((string) $trustedEmail['email']));
         return $trustedEmail;
     }
@@ -249,6 +252,20 @@ class PatientAccessOnsiteService
     public function getRandomPortalPassword()
     {
         return RandomGenUtils::generatePortalPassword();
+    }
+
+    private function auditPatientAccessRead($pid, string $comments): void
+    {
+        EventAuditLogger::getInstance()->newEvent(
+            'patient-access',
+            $this->authUser,
+            $this->authProvider,
+            1,
+            $comments,
+            $pid,
+            'open-emr',
+            'dashboard'
+        );
     }
 
     private function emailLogin($patient_id, $htmlMsg, $plainMsg, Environment $twig)
