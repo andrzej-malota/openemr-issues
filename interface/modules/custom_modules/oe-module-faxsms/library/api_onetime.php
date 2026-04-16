@@ -13,6 +13,8 @@
 require_once(__DIR__ . "/../../../../globals.php");
 
 use OpenEMR\Common\Csrf\CsrfUtils;
+use OpenEMR\Common\Session\SessionUtil;
+use OpenEMR\Common\Session\SessionWrapperFactory;
 use OpenEMR\Events\Messaging\SendNotificationEvent;
 use OpenEMR\Services\PatientPortalService;
 
@@ -42,13 +44,7 @@ if (isset($_REQUEST['sendInvoiceOneTime'])) {
 function doOnetimeInvoiceRequest(): void
 {
     $service = new PatientPortalService();
-    // auto allow if a portal user else must be an admin
-    if (!$service::isPortalUser()) {
-        // default is admin documents
-        if (!$service::verifyAcl()) {
-            throw new Exception(xlt("Error! Not authorised. You must be an authorised portal user or admin."));
-        }
-    }
+    authorizePortalNotificationTarget($_REQUEST['pid'] ?? 0, $service);
     $ot_pid = $_REQUEST['pid'] ?? 0;
     if (!empty($ot_pid)) {
         $patient = $service->getPatientDetails($ot_pid);
@@ -85,16 +81,10 @@ function doOnetimeInvoiceRequest(): void
 function doOnetimeDocumentRequest(): void
 {
     $service = new PatientPortalService();
-    // auto allow if a portal user else must be an admin
-    if (!$service::isPortalUser()) {
-        // default is admin documents
-        if (!$service::verifyAcl()) {
-            throw new Exception(xlt("Error! Not authorised. You must be an authorised portal user or admin."));
-        }
-    }
     $details = json_decode((string) $service->getRequest('details'), true);
     $content = $service->getRequest('comments');
     $ot_pid = $details['pid'] ?? $service->getRequest('form_pid');
+    authorizePortalNotificationTarget($ot_pid, $service);
     if (!empty($ot_pid)) {
         $patient = $service->getPatientDetails($ot_pid);
     } else {
@@ -118,4 +108,29 @@ function doOnetimeDocumentRequest(): void
         die($e->getMessage());
     }
     echo js_escape($rtn);
+}
+
+/**
+ * @throws Exception
+ */
+function authorizePortalNotificationTarget($pid, PatientPortalService $service): void
+{
+    if (!$service::isPortalUser()) {
+        if (!$service::verifyAcl()) {
+            throw new Exception(xlt("Error! Not authorised. You must be an authorised portal user or admin."));
+        }
+        return;
+    }
+
+    $session = SessionWrapperFactory::getInstance()->getWrapper();
+    $sessionPid = (int) ($session->get('pid') ?? 0);
+    if (
+        !$session->isSymfonySession()
+        || empty($session->get('patient_portal_onsite_two'))
+        || !$sessionPid
+        || (int) $pid !== $sessionPid
+    ) {
+        SessionUtil::portalSessionCookieDestroy();
+        throw new Exception(xlt("Error! Not authorised. Invalid patient context."));
+    }
 }
