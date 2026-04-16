@@ -78,8 +78,8 @@ class CacheCheck implements HealthCheckInterface
 
         if ($redisTls) {
             $parameters['ssl'] = [
-                'verify_peer' => false,
-                'verify_peer_name' => false,
+                'verify_peer' => true,
+                'verify_peer_name' => true,
             ];
         }
 
