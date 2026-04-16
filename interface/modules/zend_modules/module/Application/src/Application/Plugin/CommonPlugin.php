@@ -105,6 +105,7 @@ class CommonPlugin extends AbstractPlugin
         $ip_address = $var['ip_address'];
         $field_name_value_array = $var['field_name_value_array'];
         $entry_identification_array = $var['entry_identification_array'];
+        $userId = isset($var['user_id']) ? (int) $var['user_id'] : (int) ($_SESSION['authUserID'] ?? 0);
 
         if ($audit_master_id_to_delete) {
             $qry = "DELETE from audit_details WHERE audit_master_id=?";
@@ -114,8 +115,8 @@ class CommonPlugin extends AbstractPlugin
             $appTable->zQuery($qry, [$audit_master_id_to_delete]);
         }
 
-        $master_query = "INSERT INTO audit_master SET pid = ?,approval_status = ?,ip_address = ?,type = ?, is_qrda_document = ?, is_unstructured_document = ?";
-        $result = $appTable->zQuery($master_query, [0, $approval_status, $ip_address, $type, $isQrdaDocument, $isUnstructeredDocument]);
+        $master_query = "INSERT INTO audit_master SET pid = ?, user_id = ?, approval_status = ?, ip_address = ?, type = ?, is_qrda_document = ?, is_unstructured_document = ?";
+        $result = $appTable->zQuery($master_query, [0, $userId, $approval_status, $ip_address, $type, $isQrdaDocument, $isUnstructeredDocument]);
         $audit_master_id = $result->getGeneratedValue();
         $detail_query = "INSERT INTO `audit_details` (`table_name`, `field_name`, `field_value`, `audit_master_id`, `entry_identification`) VALUES ";
         $detail_query_array = [];
