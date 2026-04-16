@@ -12,6 +12,8 @@
 namespace OpenEMR\Services;
 
 use OpenEMR\Common\Database\QueryUtils;
+use OpenEMR\Common\Logging\EventAuditLogger;
+use OpenEMR\Common\Session\SessionWrapperFactory;
 use OpenEMR\Common\Uuid\UuidRegistry;
 use OpenEMR\Services\Search\FhirSearchWhereClauseBuilder;
 use OpenEMR\Services\Search\ISearchField;
@@ -201,9 +203,18 @@ class ClinicalNotesService extends BaseService
      */
     public function setActivityForClinicalRecord($clinicalNoteId, $pid, $encounter, $activity)
     {
+        $existingRecord = $this->getClinicalRecordNoteById($clinicalNoteId);
         $sql = "UPDATE `form_clinical_notes` SET activity = ? WHERE id=? AND pid = ? AND encounter = ?";
         $bindings = [$activity, $clinicalNoteId, $pid, $encounter];
         QueryUtils::sqlStatementThrowException($sql, $bindings);
+        if (!empty($existingRecord) && (string) $existingRecord['pid'] === (string) $pid && (string) $existingRecord['encounter'] === (string) $encounter) {
+            $event = ((int) $activity === self::ACTIVITY_ACTIVE) ? 'update' : 'deactivate';
+            $this->auditClinicalNoteEvent(
+                $event,
+                "form_clinical_notes: id {$clinicalNoteId} encounter {$encounter} activity {$activity}",
+                $pid
+            );
+        }
     }
 
     /**
@@ -214,10 +225,18 @@ class ClinicalNotesService extends BaseService
      */
     public function clearClinicalRecordsForForm($formId, $pid, $encounter)
     {
+        $recordIds = $this->getClinicalNoteIdsForPatientForm((int) $formId, $pid, $encounter);
         QueryUtils::sqlStatementThrowException(
             "DELETE FROM `form_clinical_notes` WHERE form_id=? AND pid = ? AND encounter = ?",
             [$formId, $pid, $encounter]
         );
+        if (!empty($recordIds)) {
+            $this->auditClinicalNoteEvent(
+                'delete',
+                "form_clinical_notes: form_id {$formId} ids " . implode(',', $recordIds) . " encounter {$encounter}",
+                $pid
+            );
+        }
     }
 
     public function getClinicalRecordNoteById($id)
@@ -327,8 +346,29 @@ class ClinicalNotesService extends BaseService
 
     public function deleteClinicalNoteRecordForPatient($recordId, $pid, $encounter)
     {
+        $existingRecord = $this->getClinicalRecordNoteById($recordId);
         $sql = "DELETE FROM `form_clinical_notes` WHERE id = ? AND pid= ? AND encounter = ?";
         QueryUtils::sqlStatementThrowException($sql, [$recordId, $pid, $encounter]);
+        if (!empty($existingRecord) && (string) $existingRecord['pid'] === (string) $pid && (string) $existingRecord['encounter'] === (string) $encounter) {
+            $this->auditClinicalNoteEvent(
+                'delete',
+                "form_clinical_notes: id {$recordId} encounter {$encounter}",
+                $pid
+            );
+        }
+    }
+
+    private function auditClinicalNoteEvent(string $event, string $comments, $pid): void
+    {
+        $session = $this->getSession() ?? SessionWrapperFactory::getInstance()->getWrapper();
+        EventAuditLogger::getInstance()->newEvent(
+            $event,
+            $session->get('authUser') ?? '',
+            $session->get('authProvider') ?? '',
+            1,
+            $comments,
+            (int) $pid
+        );
     }
 
     /**
