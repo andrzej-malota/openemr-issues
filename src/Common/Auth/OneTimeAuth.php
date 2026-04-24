@@ -204,6 +204,7 @@ class OneTimeAuth
         $rtn['redirect'] = $redirect;
         $rtn['username'] = $auth['portal_username'];
         $rtn['login_username'] = $auth['portal_login_username'];
+        $rtn['portal_onsite_id'] = $auth['id'];
         $rtn['portal_pwd'] = $auth['portal_pwd'];
         $rtn['onetime_decrypted'] = $one_time;
         $rtn['actions'] = $t_info['onetime_actions'] ?? [];
@@ -366,7 +367,8 @@ class OneTimeAuth
         $this->session->set('sessionUser', '-patient-');
         $this->session->set('providerId', $patient['providerID'] ?: 'undefined');
         $this->session->set('ptName', $patient['fname'] . ' ' . $patient['lname']);
-        // never set authUserID though authUser is used for ACL!
+        // Use a negative portal account id to avoid collisions with staff users.id values.
+        $this->session->set('authUserID', -abs((int)$auth['portal_onsite_id']));
         $this->session->set('authUser', 'portal-user');
         $this->session->set('portal_username', $auth['username']); // required by portal/handle_note.php
         $this->session->set('portal_login_username', $auth['login_username']); // required by portal/handle_note.php
